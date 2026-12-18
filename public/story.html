@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="reader">
+  <div class="reader-bar">
+    <div class="container d-flex align-items-center justify-content-between py-2" style="max-width:760px">
+      <a href="/" class="btn btn-sm" id="backLink">&larr; All stories</a>
+      <div class="d-flex align-items-center gap-1">
+      <button class="btn btn-sm d-none" id="tocBtn" data-bs-toggle="offcanvas" data-bs-target="#tocCanvas" aria-controls="tocCanvas">&#9776; Chapters</button>
+      <div class="dropdown">
+        <button class="btn btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Reading settings">Aa</button>
+        <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:250px">
+          <div class="setting-label">Text size</div>
+          <div class="btn-group w-100 mb-3">
+            <button class="btn btn-outline-secondary" id="smaller" aria-label="Smaller text">A&minus;</button>
+            <button class="btn btn-outline-secondary" id="bigger" aria-label="Larger text">A+</button>
+          </div>
+          <div class="setting-label">Page color</div>
+          <div class="btn-group w-100 mb-3" id="themes">
+            <button class="btn btn-outline-secondary" data-theme="light">Light</button>
+            <button class="btn btn-outline-secondary" data-theme="sepia">Sepia</button>
+            <button class="btn btn-outline-secondary" data-theme="dark">Dark</button>
+          </div>
+          <div class="setting-label">Font</div>
+          <div class="btn-group w-100" id="fonts">
+            <button class="btn btn-outline-secondary" data-font="serif">Serif</button>
+            <button class="btn btn-outline-secondary" data-font="sans">Sans</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="progress-line"><div id="bar"></div></div>
+  </div>
+
+  <div class="offcanvas offcanvas-start reader-canvas" tabindex="-1" id="tocCanvas" aria-labelledby="tocTitle">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h5" id="tocTitle">Contents</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" id="tocSide"></div>
+  </div>
+
+  <main class="reader-wrap">
+    <div id="loading" class="text-center" style="color:var(--r-muted)">Loading…</div>
+
+    <!-- contents page: pick a part or chapter -->
+    <article id="contents" class="d-none">
+      <h1 class="story-title" id="cTitle"></h1>
+      <p class="story-desc" id="cDesc"></p>
+      <p class="story-stats" id="cStats"></p>
+      <div id="cStart" class="mb-4"></div>
+      <div id="cToc"></div>
+    </article>
+
+    <!-- one chapter -->
+    <article id="chapter" class="d-none">
+      <div class="chapter-head">
+        <div class="chapter-eyebrow" id="chEyebrow"></div>
+        <div class="chapter-label" id="chLabel"></div>
+        <h1 class="chapter-title" id="chTitle"></h1>
+        <div class="orn" aria-hidden="true">&#10086;</div>
+      </div>
+      <div class="story-body" id="chBody"></div>
+      <nav class="chapter-nav" id="chNav" aria-label="Chapter navigation"></nav>
+    </article>
+
+    <!-- older stories with no parts/chapters: one long page, as before -->
+    <article id="story" class="d-none">
+      <h1 class="story-title" id="title"></h1>
+      <p class="story-desc" id="desc"></p>
+      <div class="story-body" id="body"></div>
+      <p class="the-end">The end</p>
+      <div class="text-center mt-4"><a href="/" class="btn btn-teal">Back to all stories</a></div>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/story-format.js"></script>
+  <script>
+    const prefs = Object.assign({ size: 1.2, theme: 'light', font: 'serif' },
+      (() => { try { return JSON.parse(localStorage.getItem('readerPrefs')); } catch { return {}; } })());
+    function applyPrefs() {
+      document.body.classList.remove('sepia', 'dark', 'sans');
+      if (prefs.theme !== 'light') document.body.classList.add(prefs.theme);
+      if (prefs.font === 'sans') document.body.classList.add('sans');
+      document.body.style.setProperty('--r-size', prefs.size + 'rem');
+      document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('active', b.dataset.theme === prefs.theme));
+      document.querySelectorAll('#fonts button').forEach(b => b.classList.toggle('active', b.dataset.font === prefs.font));
+      try { localStorage.setItem('readerPrefs', JSON.stringify(prefs)); } catch {}
+    }
+    $('#smaller').onclick = () => { prefs.size = Math.max(.9, +(prefs.size - .1).toFixed(2)); applyPrefs(); };
+    $('#bigger').onclick  = () => { prefs.size = Math.min(2, +(prefs.size + .1).toFixed(2)); applyPrefs(); };
+    $('#themes').onclick  = (e) => { if (e.target.dataset.theme) { prefs.theme = e.target.dataset.theme; applyPrefs(); } };
+    $('#fonts').onclick   = (e) => { if (e.target.dataset.font) { prefs.font = e.target.dataset.font; applyPrefs(); } };
+    applyPrefs();
+
+    addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $('#bar').style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0) + '%';
+    }, { passive: true });
+
+    const SF = StoryFormat;
+    const id = new URLSearchParams(location.search).get('id');
+    let story = null, parsed = null;
+    const PKEY = 'readerProgress';
+    const getProgress = () => { try { return (JSON.parse(localStorage.getItem(PKEY)) || {})[id]; } catch { return undefined; } };
+    const setProgress = (i) => { try { const o = JSON.parse(localStorage.getItem(PKEY)) || {}; o[id] = i; localStorage.setItem(PKEY, JSON.stringify(o)); } catch {} };
+    const chapUrl = (i) => 'story.html?id=' + encodeURIComponent(id) + '&c=' + (i + 1);
+    const views = ['loading', 'contents', 'chapter', 'story'];
+    const showView = (v) => views.forEach(n => { const e = $('#' + n); if (e) e.classList.toggle('d-none', n !== v); });
+    const chLabel = (c) => SF.nice(c.label);
+    const partName = (p) => p ? SF.nameOf(p) : '';
+
+    // Table of contents: parts you can open and close, with their chapters inside.
+    function tocHtml(current, openAll) {
+      const groups = [];
+      parsed.chapters.forEach(c => {
+        const last = groups[groups.length - 1];
+        if (last && last.part === c.part) last.items.push(c); else groups.push({ part: c.part, items: [c] });
+      });
+      const li = (c) => `<li><a href="${chapUrl(c.index)}" data-ch="${c.index}" class="toc-item${c.index === current ? ' current' : ''}"${c.index === current ? ' aria-current="true"' : ''}>
+        <span class="toc-num">${SF.escHtml(chLabel(c) || 'Chapter ' + (c.index + 1))}</span><span class="toc-name">${SF.escHtml(c.title)}</span></a></li>`;
+      return groups.map(g => {
+        if (!g.part) return `<ol class="toc-list">${g.items.map(li).join('')}</ol>`;
+        const open = openAll || g.items.some(c => c.index === current) || (current < 0 && g.part.index === 0);
+        const n = g.items.length;
+        return `<details class="toc-part"${open ? ' open' : ''}><summary>
+          <span class="toc-plabel">${SF.escHtml(SF.nice(g.part.label))}</span><span class="toc-ptitle">${SF.escHtml(g.part.title)}</span>
+          <span class="toc-count">${n} chapter${n === 1 ? '' : 's'}</span></summary>
+          <ol class="toc-list">${g.items.map(li).join('')}</ol></details>`;
+      }).join('');
+    }
+
+    function showContents() {
+      const total = parsed.chapters.length, words = story.content.split(/\s+/).length;
+      document.title = story.title;
+      $('#cTitle').textContent = story.title;
+      $('#cDesc').textContent = story.description; $('#cDesc').hidden = !story.description;
+      const np = parsed.parts.length;
+      $('#cStats').textContent = [np ? np + ' part' + (np === 1 ? '' : 's') : '', total + ' chapter' + (total === 1 ? '' : 's'),
+        readTime(words)].filter(Boolean).join(' · ');
+      const prog = getProgress(), has = Number.isInteger(prog) && prog > 0 && prog < total;
+      $('#cStart').innerHTML = has
+        ? `<a class="btn btn-teal me-2 mb-2" href="${chapUrl(prog)}" data-ch="${prog}">Continue reading &middot; ${SF.escHtml(chLabel(parsed.chapters[prog]) || 'Chapter ' + (prog + 1))}</a>
+           <a class="btn btn-outline-secondary mb-2" href="${chapUrl(0)}" data-ch="0">Start from the beginning</a>`
+        : `<a class="btn btn-teal" href="${chapUrl(0)}" data-ch="0">Start reading</a>`;
+      $('#cToc').innerHTML = tocHtml(has ? prog : -1, false);
+      $('#tocBtn').classList.add('d-none');
+      $('#backLink').innerHTML = '&larr; All stories'; $('#backLink').href = '/'; $('#backLink').removeAttribute('data-contents');
+      showView('contents'); scrollTo(0, 0);
+    }
+
+    function showChapter(i) {
+      const c = parsed.chapters[i], total = parsed.chapters.length;
+      document.title = (SF.nameOf(c) || story.title) + ' – ' + story.title;
+      const label = chLabel(c);
+      $('#chEyebrow').textContent = c.part ? partName(c.part) : '';
+      $('#chLabel').textContent = c.title ? label : '';
+      $('#chTitle').textContent = c.title || label;
+      $('#chBody').innerHTML = SF.renderBlocks(c.blocks);
+      const nm = (x) => SF.escHtml(SF.nameOf(x) || 'Chapter ' + (x.index + 1));
+      const prev = parsed.chapters[i - 1], next = parsed.chapters[i + 1];
+      const newPart = (x) => x && x.part && (!c.part || x.part !== c.part);
+      $('#chNav').innerHTML =
+        (prev ? `<a class="nav-btn prev" href="${chapUrl(i - 1)}" data-ch="${i - 1}"><span class="nav-dir">&larr; Previous</span><span class="nav-name">${nm(prev)}</span></a>` : '<span></span>') +
+        (next ? `<a class="nav-btn next" href="${chapUrl(i + 1)}" data-ch="${i + 1}"><span class="nav-dir">${newPart(next) ? 'Next part' : 'Next'} &rarr;</span><span class="nav-name">${nm(next)}</span></a>`
+              : '<span class="the-end m-0 align-self-center">The end</span>');
+      if (!next) $('#chNav').insertAdjacentHTML('beforeend', '<div class="nav-end"><a href="story.html?id=' + encodeURIComponent(id) + '" data-contents class="btn btn-teal">Back to contents</a></div>');
+      $('#tocSide').innerHTML = tocHtml(i, false);
+      $('#tocBtn').classList.remove('d-none');
+      $('#backLink').innerHTML = '&larr; Contents'; $('#backLink').href = 'story.html?id=' + encodeURIComponent(id); $('#backLink').dataset.contents = '1';
+      setProgress(i);
+      showView('chapter'); scrollTo(0, 0);
+    }
+
+    function route() {
+      const c = parseInt(new URLSearchParams(location.search).get('c'), 10);
+      if (parsed.structured && c >= 1 && c <= parsed.chapters.length) showChapter(c - 1);
+      else if (parsed.structured) showContents();
+    }
+    function go(url) { history.pushState(null, '', url); route(); }
+
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-ch], a[data-contents], #backLink[data-contents]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !parsed || !parsed.structured) return;
+      e.preventDefault();
+      const canvas = document.getElementById('tocCanvas');
+      const inst = bootstrap.Offcanvas.getInstance(canvas); if (inst) inst.hide();
+      go(a.getAttribute('href'));
+    });
+    addEventListener('popstate', () => parsed && parsed.structured && route());
+
+    (async () => {
+      try {
+        story = await api('/api/stories/' + encodeURIComponent(id));
+        parsed = SF.parseStory(story.content);
+        if (parsed.structured) return route();
+        // older story: one page, as before
+        document.title = story.title;
+        $('#title').textContent = story.title;
+        $('#desc').textContent = story.description; $('#desc').hidden = !story.description;
+        $('#body').innerHTML = SF.renderBlocks(parsed.chapters[0].blocks);
+        showView('story');
+      } catch (e) {
+        $('#loading').innerHTML = 'This story could not be found. <a href="/">Back to all stories</a>';
+      }
+    })();
+  </script>
+</body>
+</html>

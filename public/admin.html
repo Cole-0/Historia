@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="site-bar">
+    <div class="container py-3 d-flex justify-content-between align-items-center">
+      <span class="brand">Admin</span>
+      <div id="topActions" class="d-none">
+        <a href="/" class="btn btn-sm btn-outline-secondary">View site</a>
+        <button id="logout" class="btn btn-sm btn-outline-secondary">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <!-- LOGIN -->
+    <section id="loginView" class="d-none mx-auto" style="max-width:380px">
+      <div class="admin-card">
+        <h1 class="h4 mb-3">Enter your password</h1>
+        <form id="loginForm">
+          <input type="password" id="pw" class="form-control mb-3" autocomplete="current-password" required autofocus aria-label="Admin password">
+          <div id="loginErr" class="text-danger small mb-2" role="alert"></div>
+          <button class="btn btn-teal w-100">Log in</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashView" class="d-none">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 m-0">Your stories</h2>
+              <button id="newBtn" class="btn btn-sm btn-teal">New story</button>
+            </div>
+            <div id="list"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="admin-card">
+            <h2 class="h5 mb-3" id="formTitle">New story</h2>
+            <form id="storyForm">
+              <input type="hidden" id="editId">
+
+              <div class="mb-3 p-3 border rounded" style="background:#f7f9fb">
+                <label class="form-label fw-semibold" for="docFile">Import from Word or PDF</label>
+                <input type="file" id="docFile" class="form-control" accept=".docx,.pdf">
+                <div class="form-text">Read on your device and placed in the box below so you can check it before saving. For Word files, <b>Heading 1</b> becomes a part, <b>Heading 2</b> a chapter, and tables stay tables.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="title">Title</label>
+                <input id="title" class="form-control" required maxlength="150">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="description">Description</label>
+                <textarea id="description" class="form-control" rows="3" maxlength="500"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="cover">Cover image</label>
+                <input type="file" id="cover" class="form-control" accept="image/*">
+                <img id="coverPreview" class="cover-preview mt-2 d-none" alt="Cover preview">
+                <div class="form-check mt-2 d-none" id="removeWrap">
+                  <input class="form-check-input" type="checkbox" id="removeCover">
+                  <label class="form-check-label" for="removeCover">Remove current cover</label>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="content">Story text</label>
+                <textarea id="content" class="form-control story-text" required></textarea>
+                <div id="structure" class="small mb-1"></div>
+                <div class="form-text">Blank line between paragraphs. <code>***</code> = scene break. For parts and chapters: <code># PART ONE · Title</code> and <code>## CHAPTER ONE · Title</code>.
+                Tables: <code>| Name | 20 |</code> (one row per line). <code>*italic*</code> and <code>**bold**</code> work too.</div>
+              </div>
+
+              <div id="msg" class="small mb-2" role="status"></div>
+              <button class="btn btn-teal" id="saveBtn">Save story</button>
+              <button type="button" class="btn btn-outline-secondary" id="cancelBtn">Clear form</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/story-format.js"></script>
+  <script src="js/import.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
